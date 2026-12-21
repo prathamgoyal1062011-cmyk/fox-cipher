@@ -1,0 +1,42 @@
+name: Build BRUCE ZERO
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # gen_mqjs_headers.py compiles a small 32-bit helper on the build machine
+      - name: Install 32-bit compiler support
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib
+
+      - name: Install PlatformIO
+        run: pip install platformio requests esptool intelhex
+
+      - name: Build
+        run: |
+          set -o pipefail
+          platformio run -e esp32doit-devkit-v1-headless 2>&1 | tee build.log
+
+      - name: Save build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+
+      - name: Save firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRUCE-ZERO-firmware
+          path: BRUCER-LITE-ESP32DOIT.bin
+          if-no-files-found: error
