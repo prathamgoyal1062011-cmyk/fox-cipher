@@ -25,7 +25,7 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          platformio run -e esp32doit-devkit-v1-headless 2>&1 | tee build.log
+          platformio run -e esp32doit-devkit-v1 2>&1 | tee build.log
 
       - name: Save build log
         if: always()
